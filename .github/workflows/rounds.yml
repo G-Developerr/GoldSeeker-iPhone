@@ -1,0 +1,43 @@
+# Writes down the market every three hours (prices, candles, headlines), so that a GoldSeeker that was closed can do its
+# research on the data of that hour. Public data only, the same for everybody, no key.
+# Free: Actions of a public repository cost nothing.
+name: Market every three hours
+
+on:
+  schedule:
+    - cron: "4,24,44 * * * *" # GitHub starts late or skips: the first run that finds the three hours empty fills them
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rounds
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The next run tries again, so nothing here ends in red and in a mail.
+      - name: Write
+        continue-on-error: true
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for f in rounds.py mirror.py; do
+            curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
+          done
+          git clone -q --depth 1 --branch rounds "$url" old 2>/dev/null || mkdir -p old
+          mkdir copy && cp -r old/. copy/ && rm -rf copy/.git
+          python3 rounds.py copy
+          if [ -d old/.git ] && diff -rq --exclude=.git old copy; then exit 0; fi
+          cd copy
+          git init -q -b rounds
+          git config user.name "GoldSeeker"
+          git config user.email "app@goldseeker.invalid"
+          git add -A
+          git commit -q -m "The market every three hours"
+          git push -q -f "$url" rounds
