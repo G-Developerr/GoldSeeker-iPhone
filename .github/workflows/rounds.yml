@@ -16,7 +16,7 @@ permissions:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 130
     steps:
       # The next run tries again, so nothing here ends in red and in a mail.
       - name: Write

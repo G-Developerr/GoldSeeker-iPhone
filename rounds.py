@@ -37,6 +37,7 @@ EVERY = timedelta(hours=3)
 KEEP = timedelta(days=8)
 NEAR = timedelta(minutes=85)  # the next slot: a run that waits longer would hold a machine for nothing
 SETTLED = timedelta(minutes=2)  # into the slot, when the candles that ended with the last one are whole
+AFTER_ANOTHER = timedelta(minutes=4)  # what a run needs to write a round
 COINS = 250  # as many as a scan looks at
 BINANCE = "https://data-api.binance.vision"
 MARKETS = "https://api.coingecko.com/api/v3"
@@ -270,31 +271,48 @@ def written(folder: Path) -> dict[str, dict[str, str]]:
     return {k: r for k, r in listed.get("rounds", {}).items() if (folder / r["file"]).is_file()} if listed.get("format") == FORMAT else {}
 
 
-def another_waits() -> bool:
-    """An earlier run of these schedules is still there, so it is the one that waits. Not known: this one waits too, and
-    the second to wake up finds the round written."""
+def others() -> int:
+    """How many earlier runs of these schedules are still there. Not known: none."""
     repo, me = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
     if not repo or not me:
-        return False
+        return 0
     try:
         runs = ask(f"https://api.github.com/repos/{repo}/actions/runs?status=in_progress&per_page=50", 1)["workflow_runs"]
-        return any(r["id"] < int(me) and r["path"].split("@")[0].endswith(("/rounds.yml", "/mirror.yml")) for r in runs)
+        return sum(r["id"] < int(me) and r["path"].split("@")[0].endswith(("/rounds.yml", "/mirror.yml")) for r in runs)
     except Exception as e:  # noqa: BLE001
         print(f"The other runs: {type(e).__name__} {e}", file=sys.stderr)
-        return False
+        return 0
 
 
 def wait(now: datetime | None = None) -> int:
-    """Seconds until the next slot when it is near, else 0."""
+    """Seconds until the next slot when it is near, else 0. An earlier run may wait as well, or be about to end: nobody
+    leaves it to another, but each next one wakes up a little later and finds the round written."""
     now = now or datetime.now(UTC)
     left = EVERY - (now - datetime(2026, 1, 1, tzinfo=UTC)) % EVERY
-    return 0 if left > NEAR or another_waits() else int((left + SETTLED).total_seconds())
+    return 0 if left > NEAR else int((left + SETTLED + min(others(), 3) * AFTER_ANOTHER).total_seconds())
+
+
+def merge(mine: Path, folder: Path) -> None:
+    """A round that was read but not accepted by GitHub, because another run wrote in between: it is put next to the other's."""
+    ours, rounds = written(mine), written(folder)
+    new = {k: r for k, r in ours.items() if k not in rounds and k > min(rounds, default="")}
+    if not new:
+        return
+    for r in new.values():
+        (folder / r["file"]).write_bytes((mine / r["file"]).read_bytes())
+    if max(ours) > max(rounds, default=""):  # else the candles that are there are newer
+        (folder / "candles.json.gz").write_bytes((mine / "candles.json.gz").read_bytes())
+    save(folder, rounds | new)
+
+
+def save(folder: Path, rounds: dict[str, dict[str, str]]) -> None:
+    (folder / "index.json").write_text(json.dumps({"format": FORMAT, "candles": "candles.json.gz", "rounds": dict(sorted(rounds.items()))}, indent=1), "utf-8")
 
 
 def main(folder: Path, now: datetime | None = None) -> None:
     now = now or datetime.now(UTC)
     folder.mkdir(parents=True, exist_ok=True)
-    index, rounds = folder / "index.json", written(folder)
+    rounds = written(folder)
     if slot(now) in rounds:
         print("This round is written already")
         return
@@ -307,12 +325,14 @@ def main(folder: Path, now: datetime | None = None) -> None:
     for f in folder.glob("*.json.gz"):
         if f.name != "candles.json.gz" and f.name not in {r["file"] for r in rounds.values()}:
             f.unlink()
-    index.write_text(json.dumps({"format": FORMAT, "candles": "candles.json.gz", "rounds": rounds}, indent=1), "utf-8")
+    save(folder, rounds)
     print(f"{file}: {len(market['coins'])} coins, {len(read)} pairs, {len(market['lists'])} platforms, {len(market['news'])} feeds")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "--wait":
         print(wait())
+    elif sys.argv[1] == "--merge":
+        merge(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         main(Path(sys.argv[1]))

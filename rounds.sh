@@ -29,10 +29,12 @@ new_branch() {
 }
 
 put() {
+  rm -rf mine || return 1
   for try in 1 2 3; do
     [ "$try" -eq 1 ] || sleep $((pause * try))
     take || continue
     rm -rf copy && mkdir copy && cp -r old/. copy/ && rm -rf copy/.git || return 1
+    if [ -d mine ]; then python3 rounds.py --merge mine copy || return 1; fi
     python3 rounds.py copy || continue # a source that does not answer now may answer in a minute
     if [ -d old/.git ] && diff -rq --exclude=.git old copy > /dev/null; then return 0; fi
     was=
@@ -40,6 +42,8 @@ put() {
     new_branch || return 1
     # Only over what was read above: another run that wrote in between keeps its hours, and this one reads again.
     if git -C copy push -q --force-with-lease="rounds:$was" "$url" rounds; then return 0; fi
+    # What this run read stays: by the next try its three hours may be over.
+    rm -rf mine copy/.git && mv copy mine || return 1
   done
   return 1
 }
