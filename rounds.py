@@ -6,16 +6,19 @@ When one of them opens, it does the rounds of research that it missed, each on t
 for everybody. No key, nothing of the owner: neither the platform nor the coins of anyone are known here, so every
 platform's list and every coin of the market's list is kept.
 
-A round belongs to a slot of three hours (00, 03, … UTC) and is written once. GitHub starts late or skips now and then:
-the workflow asks every half hour and the first one that finds the slot empty fills it.
+A round belongs to a slot of three hours (00, 03, … UTC) and is written once. GitHub starts late and skips more often than
+not, so two schedules ask several times an hour: the first run that finds the slot empty fills it, and one that finds it
+full, or has just filled it, stays for the next slot when that is near (rounds.sh).
 
-    python rounds.py <folder>
+    python rounds.py <folder>           writes the round, if it is not there
+    python rounds.py --wait             prints for how many seconds it is worth waiting for the next one
 """
 
 from __future__ import annotations
 
 import gzip
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -32,6 +35,8 @@ import mirror
 FORMAT = 1
 EVERY = timedelta(hours=3)
 KEEP = timedelta(days=8)
+NEAR = timedelta(minutes=85)  # the next slot: a run that waits longer would hold a machine for nothing
+SETTLED = timedelta(minutes=2)  # into the slot, when the candles that ended with the last one are whole
 COINS = 250  # as many as a scan looks at
 BINANCE = "https://data-api.binance.vision"
 MARKETS = "https://api.coingecko.com/api/v3"
@@ -39,6 +44,15 @@ QUOTES = ("USDT", "USDC", "FDUSD", "EUR")  # in the order of preference of a sca
 LISTED = {"EUR", "USDT", "USDC", "USD", "BTC", "FDUSD"}
 # (interval, its length, how many of them: what a scan reads, and what passes until the oldest round is dropped)
 CANDLES = (("1d", timedelta(days=1), 365 + 10), ("4h", timedelta(hours=4), 200 + 54))
+KRAKEN = "https://api.kraken.com/0/public"
+OF_KRAKEN = "KRAKEN:"  # before the name of a pair of its own, as in the app (providers/kraken.py)
+KRAKEN_QUOTES = ("USD", "USDT", "USDC", "EUR")
+KRAKEN_NAMES = {"XBT": "BTC", "XXBT": "BTC", "XDG": "DOGE", "XXDG": "DOGE"}
+CRYPTO_COM = "https://api.crypto.com/exchange/v1/public"
+OF_CRYPTO_COM = "CRYPTOCOM:"  # before the name of a coin: its daily closes there, which confirm the ones of Binance
+CLOSES = 300  # days, as in the app (listings.CryptoCom.daily_closes)
+TRADED = 5_000_000  # euro a day: with less, a scan does not look at the coin (FilterConfig)
+ENOUGH = 200  # days: with fewer on Binance, a scan reads the coin from Kraken
 FIELDS = (0, 1, 2, 3, 4, 5, 7, 8, 10)  # of a candle: when it opened, its prices, volumes, trades, taker volume
 OF_A_COIN = (
     "id", "symbol", "name", "current_price", "market_cap", "market_cap_rank", "total_volume", "circulating_supply", "total_supply",
@@ -94,7 +108,7 @@ def lists() -> dict[str, Any]:
         return {"result": {k: some(p, ("status", "wsname", "base", "quote")) for k, p in found.items()}}
 
     def crypto_com() -> Any:
-        found = ask("https://api.crypto.com/exchange/v1/public/get-instruments", 2)["result"]["data"]
+        found = ask(f"{CRYPTO_COM}/get-instruments", 2)["result"]["data"]
         return {"result": {"data": [some(i, ("inst_type", "tradable", "base_ccy", "quote_ccy")) for i in found if i.get("inst_type") in ("CCY_PAIR", "SPOT")]}}
 
     def revolut_x() -> Any:
@@ -149,6 +163,47 @@ def candles(pair: str) -> tuple[str, dict[str, str] | None]:
         return pair, None
 
 
+def kraken_pairs(listed: dict[str, Any]) -> dict[str, str]:
+    """coin -> the pair of Kraken's that a scan would read (Kraken.candle_pairs)."""
+    best: dict[str, tuple[int, str]] = {}
+    for name, p in ((listed.get("kraken") or {}).get("result") or {}).items():
+        base, _, quote = str(p.get("wsname") or "").upper().partition("/")
+        base = KRAKEN_NAMES.get(base, base)
+        if p.get("status", "online") == "online" and quote in KRAKEN_QUOTES and name.endswith(quote) and base and base not in KRAKEN_QUOTES:
+            mine = (KRAKEN_QUOTES.index(quote), name)
+            if base not in best or mine[0] < best[base][0]:
+                best[base] = mine
+    return {base: name for base, (_, name) in best.items()}
+
+
+def from_kraken(pair: str) -> dict[str, str] | None:
+    """Its candles, or None. One request a second is what it allows."""
+    try:
+        got = {}
+        for name, length, most in CANDLES:
+            time.sleep(1.1)
+            found = ask(f"{KRAKEN}/OHLC?pair={urllib.parse.quote(pair)}&interval={int(length.total_seconds() // 60)}")
+            rows = next(v for k, v in found["result"].items() if k != "last")[-most:]
+            # Its row in the order of Binance's; it does not say who took the price on offer.
+            got[name] = "\n".join(line([t * 1000, o, h, low, c, volume, None, float(average) * float(volume), trades, None, 0]) for t, o, h, low, c, average, volume, trades in rows)
+        return got
+    except Exception as e:  # noqa: BLE001 - a coin less, not a round less
+        print(f"{OF_KRAKEN}{pair}: {type(e).__name__} {e}")
+        return None
+
+
+def on_crypto_com(coin: str) -> tuple[str, dict[str, str] | None]:
+    """The coin and its daily closes in dollars, or None."""
+    q = {"instrument_name": f"{coin}_USD", "timeframe": "1D", "count": CLOSES}
+    try:
+        rows = ask(f"{CRYPTO_COM}/get-candlestick?{urllib.parse.urlencode(q)}", 2)["result"]["data"]
+        closes = {int(r["t"]): r["c"] for r in rows if float(r["c"]) > 0}
+        return coin, {"1d": "\n".join(f"{t // 60_000},{c}" for t, c in sorted(closes.items()))} if closes else None
+    except Exception as e:  # noqa: BLE001 - this coin has one confirmation less
+        print(f"{OF_CRYPTO_COM}{coin}: {type(e).__name__} {e}")
+        return coin, None
+
+
 def record() -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     """(the market now, the candles until now). The last candle of each pair has not closed: it goes with the round, as it is now."""
     world = ask(f"{MARKETS}/global")["data"]
@@ -164,12 +219,29 @@ def record() -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     if any(pairs.get(s) not in read for s in ("BTC", "ETH")):
         raise ValueError("no candles of Bitcoin or Ether: the next run tries again")
     book = {b["symbol"]: some(b, ("symbol", "bidPrice", "askPrice")) for b in ask(f"{BINANCE}/api/v3/ticker/bookTicker") if b["symbol"] in read}
+    listed = lists()
+    theirs = kraken_pairs(listed)
+    young: list[str] = []
+    traded = {str(c["symbol"]).upper() for c in market if (c.get("total_volume") or 0) >= TRADED}
+    for s in sorted(traded):
+        ours = read.get(pairs.get(s, ""))
+        if s in theirs and (ours is None or ours["1d"].count("\n") + 1 < ENOUGH) and (found := from_kraken(theirs[s])):
+            read[OF_KRAKEN + theirs[s]] = found
+            young.append(theirs[s])
+    try:
+        for pair, t in (ask(f"{KRAKEN}/Ticker?pair={','.join(young)}")["result"] if young else {}).items():
+            book[OF_KRAKEN + pair] = {"symbol": OF_KRAKEN + pair, "bidPrice": t["b"][0], "askPrice": t["a"][0]}
+    except Exception as e:  # noqa: BLE001 - without them the spread of these coins is not known
+        print(f"The offers of Kraken: {type(e).__name__} {e}")
+    there = {str(i.get("base_ccy")).upper() for i in ((listed.get("crypto_com") or {}).get("result") or {}).get("data", []) if i.get("quote_ccy") == "USD"}
+    with ThreadPoolExecutor(4) as pool:
+        read |= {OF_CRYPTO_COM + coin: got for coin, got in pool.map(on_crypto_com, sorted(traded & there)) if got}
     names = ("total_market_cap", "total_volume")
     small = {k: {"eur": (world.get(k) or {}).get("eur")} for k in names}
     return {
         "format": FORMAT, "at": at.isoformat(timespec="seconds"),
         "global": {"data": {**small, **some(world, ("market_cap_percentage", "market_cap_change_percentage_24h_usd"))}},
-        "coins": market, "pairs": info, "book": book, "lists": lists(), "news": news(),
+        "coins": market, "pairs": info, "book": book, "lists": listed, "news": news(),
         "now": {pair: {name: text.rsplit("\n", 1)[-1] for name, text in got.items()} for pair, got in read.items()},
     }, read  # fmt: skip
 
@@ -192,12 +264,37 @@ def slot(now: datetime) -> str:
     return (now - (now - datetime(2026, 1, 1, tzinfo=UTC)) % EVERY).strftime("%Y%m%dT%H")
 
 
+def written(folder: Path) -> dict[str, dict[str, str]]:
+    index = folder / "index.json"
+    listed = json.loads(index.read_text("utf-8")) if index.is_file() else {}
+    return {k: r for k, r in listed.get("rounds", {}).items() if (folder / r["file"]).is_file()} if listed.get("format") == FORMAT else {}
+
+
+def another_waits() -> bool:
+    """An earlier run of these schedules is still there, so it is the one that waits. Not known: this one waits too, and
+    the second to wake up finds the round written."""
+    repo, me = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
+    if not repo or not me:
+        return False
+    try:
+        runs = ask(f"https://api.github.com/repos/{repo}/actions/runs?status=in_progress&per_page=50", 1)["workflow_runs"]
+        return any(r["id"] < int(me) and r["path"].split("@")[0].endswith(("/rounds.yml", "/mirror.yml")) for r in runs)
+    except Exception as e:  # noqa: BLE001
+        print(f"The other runs: {type(e).__name__} {e}", file=sys.stderr)
+        return False
+
+
+def wait(now: datetime | None = None) -> int:
+    """Seconds until the next slot when it is near, else 0."""
+    now = now or datetime.now(UTC)
+    left = EVERY - (now - datetime(2026, 1, 1, tzinfo=UTC)) % EVERY
+    return 0 if left > NEAR or another_waits() else int((left + SETTLED).total_seconds())
+
+
 def main(folder: Path, now: datetime | None = None) -> None:
     now = now or datetime.now(UTC)
     folder.mkdir(parents=True, exist_ok=True)
-    index = folder / "index.json"
-    listed = json.loads(index.read_text("utf-8")) if index.is_file() else {}
-    rounds = {k: r for k, r in listed.get("rounds", {}).items() if (folder / r["file"]).is_file()} if listed.get("format") == FORMAT else {}
+    index, rounds = folder / "index.json", written(folder)
     if slot(now) in rounds:
         print("This round is written already")
         return
@@ -215,4 +312,7 @@ def main(folder: Path, now: datetime | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--wait":
+        print(wait())
+    else:
+        main(Path(sys.argv[1]))

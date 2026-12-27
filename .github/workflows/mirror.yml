@@ -10,11 +10,14 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: mirror
-
 jobs:
+  # Each start of this schedule also looks after the market of these three hours, in case the other schedule did not start.
+  rounds:
+    uses: ./.github/workflows/rounds.yml
+
   copy:
+    concurrency:
+      group: mirror
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

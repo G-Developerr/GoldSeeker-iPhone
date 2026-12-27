@@ -5,19 +5,18 @@ name: Market every three hours
 
 on:
   schedule:
-    - cron: "4,24,44 * * * *" # GitHub starts late or skips: the first run that finds the three hours empty fills them
+    - cron: "4,24,44 * * * *" # GitHub starts late or skips: see rounds.sh
   workflow_dispatch:
+  workflow_call: # from mirror.yml, whose schedule is one more chance
 
 permissions:
   contents: write
 
-concurrency:
-  group: rounds
-
+# No `concurrency`: GitHub would cancel the runs that queue behind one that waits. rounds.sh writes safely next to another.
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 110
     steps:
       # The next run tries again, so nothing here ends in red and in a mail.
       - name: Write
@@ -26,24 +25,7 @@ jobs:
           TOKEN: ${{ github.token }}
         run: |
           set -eu
-          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          for f in rounds.py mirror.py; do
+          for f in rounds.sh rounds.py mirror.py; do
             curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
           done
-          # Only when GitHub says that there is no such branch does it begin empty: else a bad moment would erase what is kept.
-          if git ls-remote --exit-code --heads "$url" rounds > /dev/null; then
-            git clone -q --depth 1 --branch rounds "$url" old
-          else
-            [ $? -eq 2 ]
-            mkdir old
-          fi
-          mkdir copy && cp -r old/. copy/ && rm -rf copy/.git
-          python3 rounds.py copy
-          if [ -d old/.git ] && diff -rq --exclude=.git old copy; then exit 0; fi
-          cd copy
-          git init -q -b rounds
-          git config user.name "GoldSeeker"
-          git config user.email "app@goldseeker.invalid"
-          git add -A
-          git commit -q -m "The market every three hours"
-          git push -q -f "$url" rounds
+          bash rounds.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
