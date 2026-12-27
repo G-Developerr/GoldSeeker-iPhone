@@ -21,6 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -160,6 +161,8 @@ def record() -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
         read = {pair: got for pair, got in pool.map(candles, wanted) if got}
     if len(read) < len(wanted) * 0.9:
         raise ValueError(f"candles of {len(read)} pairs out of {len(wanted)}")
+    if any(pairs.get(s) not in read for s in ("BTC", "ETH")):
+        raise ValueError("no candles of Bitcoin or Ether: the next run tries again")
     book = {b["symbol"]: some(b, ("symbol", "bidPrice", "askPrice")) for b in ask(f"{BINANCE}/api/v3/ticker/bookTicker") if b["symbol"] in read}
     names = ("total_market_cap", "total_volume")
     small = {k: {"eur": (world.get(k) or {}).get("eur")} for k in names}
@@ -173,6 +176,16 @@ def record() -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
 
 def pack(v: Any) -> bytes:
     return gzip.compress(json.dumps(v, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0)
+
+
+def before(folder: Path, now: datetime) -> dict[str, dict[str, str]]:
+    """The candles that are kept already. A pair that did not answer now, or whose coin fell off the list, is still in earlier rounds."""
+    try:
+        old = json.loads(gzip.decompress((folder / "candles.json.gz").read_bytes()))["pairs"]
+        first = (now - KEEP - timedelta(days=1)).timestamp() / 60
+        return {pair: got for pair, got in old.items() if int(got["1d"].rsplit("\n", 1)[-1].split(",")[0]) >= first}
+    except (OSError, EOFError, KeyError, ValueError, zlib.error):
+        return {}
 
 
 def slot(now: datetime) -> str:
@@ -191,7 +204,7 @@ def main(folder: Path, now: datetime | None = None) -> None:
     market, read = record()
     file = f"{slot(now)}.json.gz"
     (folder / file).write_bytes(pack(market))
-    (folder / "candles.json.gz").write_bytes(pack({"format": FORMAT, "at": market["at"], "pairs": read}))
+    (folder / "candles.json.gz").write_bytes(pack({"format": FORMAT, "at": market["at"], "pairs": {**before(folder, now), **read}}))
     rounds[slot(now)] = {"file": file, "at": market["at"]}
     rounds = {k: r for k, r in sorted(rounds.items()) if now - datetime.fromisoformat(r["at"]) < KEEP}
     for f in folder.glob("*.json.gz"):

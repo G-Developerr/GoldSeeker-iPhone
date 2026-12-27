@@ -30,7 +30,13 @@ jobs:
           for f in rounds.py mirror.py; do
             curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
           done
-          git clone -q --depth 1 --branch rounds "$url" old 2>/dev/null || mkdir -p old
+          # Only when GitHub says that there is no such branch does it begin empty: else a bad moment would erase what is kept.
+          if git ls-remote --exit-code --heads "$url" rounds > /dev/null; then
+            git clone -q --depth 1 --branch rounds "$url" old
+          else
+            [ $? -eq 2 ]
+            mkdir old
+          fi
           mkdir copy && cp -r old/. copy/ && rm -rf copy/.git
           python3 rounds.py copy
           if [ -d old/.git ] && diff -rq --exclude=.git old copy; then exit 0; fi
