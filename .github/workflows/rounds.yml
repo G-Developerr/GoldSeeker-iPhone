@@ -1,6 +1,8 @@
 # Writes down the market every three hours (prices, candles, headlines), so that a GoldSeeker that was closed can do its
 # research on the data of that hour. Before and after that it copies the few public pages (news, futures prices) that a
-# phone's browser cannot ask directly (mirror.sh). Public data only, the same for everybody, no key.
+# phone's browser cannot ask directly (mirror.sh). Public data only, the same for everybody.
+# Then the engine of the published page looks at that market (look.py). When a coin passes every check, the owner's phone
+# is told: with the code that it gave (the secret GOLDSEEKER_PUSH, which can do nothing else), or else by GitHub itself.
 # Free: Actions of a public repository cost nothing.
 name: Market every three hours
 
@@ -9,9 +11,13 @@ on:
     - cron: "4,24,44 * * * *" # GitHub starts late or skips: see rounds.sh
   workflow_dispatch:
   workflow_call: # from mirror.yml, whose schedule is one more chance
+    secrets:
+      GOLDSEEKER_PUSH:
+        required: false
 
 permissions:
   contents: write
+  issues: write # the message of GitHub, when there is no phone
 
 # No `concurrency`: GitHub would cancel the runs that queue behind one that waits. rounds.sh writes safely next to another.
 jobs:
@@ -25,7 +31,7 @@ jobs:
         continue-on-error: true
         run: |
           set -eu
-          for f in mirror.sh mirror.py rounds.sh rounds.py; do
+          for f in mirror.sh mirror.py rounds.sh rounds.py look.py look.txt; do
             curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
           done
       - name: Copy what the phone reads
@@ -35,11 +41,36 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: bash mirror.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+      # Without it the market is written all the same.
+      - name: Python for the engine
+        id: python
+        if: steps.scripts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0: the Python that the engine was made for (Pyodide)
+        with:
+          python-version: "3.14"
+          update-environment: false
+      - name: The engine
+        if: steps.python.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PYTHON: ${{ steps.python.outputs.python-path }}
+        run: |
+          set -eu
+          "$PYTHON" -m venv engine-python
+          engine-python/bin/pip install -q --disable-pip-version-check --only-binary :all: --require-hashes -r look.txt
+          engine-python/bin/python look.py --engine engine
+          echo "ENGINE=$PWD/engine" >> "$GITHUB_ENV"
+          echo "PYTHON=$PWD/engine-python/bin/python" >> "$GITHUB_ENV"
       - name: Write
         if: steps.scripts.outcome == 'success'
         continue-on-error: true
         env:
           TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GOLDSEEKER_PUSH: ${{ secrets.GOLDSEEKER_PUSH }}
         run: bash rounds.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
       # That may have waited for more than an hour.
       - name: Copy again

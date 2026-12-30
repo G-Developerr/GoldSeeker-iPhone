@@ -2,7 +2,11 @@
 # Writes the market of these three hours to the branch `rounds`, once. GitHub starts a schedule late, and often not at all:
 # so a run stays for the next three hours too, when they are near, and writes them on time.
 #
-#     bash rounds.sh <repository>        in a folder that has rounds.py and mirror.py
+# Then the same engine as in the app looks at them (look.py), so that the owner hears of a chance with everything closed.
+#
+#     bash rounds.sh <repository>        in a folder that has rounds.py, mirror.py and look.py
+#
+# ENGINE: the folder of the engine, PYTHON: what runs it. Without them only the market is written.
 set -eu
 url=$1
 pause=${PAUSE:-60}
@@ -48,13 +52,42 @@ put() {
   return 1
 }
 
+# The answer goes in first and is sent after that: of two runs that meet, the one that wrote it sends it.
+look() {
+  [ -n "${ENGINE:-}" ] && [ -n "${PYTHON:-}" ] && [ -f look.py ] || return 0
+  written=
+  for try in 1 2 3; do
+    [ "$try" -eq 1 ] || sleep $((pause * try))
+    share "" && written=yes && break
+  done
+  [ -n "$written" ] || return 1
+  "$PYTHON" look.py --send copy || return 1
+  for try in 1 2 3; do
+    [ "$try" -eq 1 ] || sleep $((pause * try))
+    share --settle && return 0
+  done
+  return 1
+}
+
+share() {
+  take && [ -d old/.git ] || return 1
+  rm -rf copy && mkdir copy && cp -r old/. copy/ && rm -rf copy/.git || return 1
+  # shellcheck disable=SC2086
+  "$PYTHON" look.py $1 copy || return 1
+  if diff -rq --exclude=.git old copy > /dev/null; then return 0; fi
+  was=$(git -C old rev-parse HEAD) && new_branch || return 1
+  git -C copy push -q --force-with-lease="rounds:$was" "$url" rounds
+}
+
 ok=0
 put || ok=1
+look || echo "The answer of these hours was not written: the next run tries again"
 wait=$(python3 rounds.py --wait)
 if [ "$wait" -gt 0 ]; then
   echo "The next three hours begin soon: waiting $wait seconds"
   sleep "$wait"
   ok=0
   put || ok=1
+  look || echo "The answer of these hours was not written: the next run tries again"
 fi
 exit $ok

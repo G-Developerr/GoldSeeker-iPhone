@@ -10,7 +10,10 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   rounds:
     uses: ./.github/workflows/rounds.yml
+    secrets:
+      GOLDSEEKER_PUSH: ${{ secrets.GOLDSEEKER_PUSH }}
