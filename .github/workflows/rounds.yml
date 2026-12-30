@@ -1,5 +1,6 @@
 # Writes down the market every three hours (prices, candles, headlines), so that a GoldSeeker that was closed can do its
-# research on the data of that hour. Public data only, the same for everybody, no key.
+# research on the data of that hour. Before and after that it copies the few public pages (news, futures prices) that a
+# phone's browser cannot ask directly (mirror.sh). Public data only, the same for everybody, no key.
 # Free: Actions of a public repository cost nothing.
 name: Market every three hours
 
@@ -16,16 +17,35 @@ permissions:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 140
     steps:
       # The next run tries again, so nothing here ends in red and in a mail.
+      - name: Take the scripts
+        id: scripts
+        continue-on-error: true
+        run: |
+          set -eu
+          for f in mirror.sh mirror.py rounds.sh rounds.py; do
+            curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
+          done
+      - name: Copy what the phone reads
+        if: steps.scripts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash mirror.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
       - name: Write
+        if: steps.scripts.outcome == 'success'
         continue-on-error: true
         env:
           TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          for f in rounds.sh rounds.py mirror.py; do
-            curl -fsS --retry 3 -o "$f" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/$f"
-          done
-          bash rounds.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        run: bash rounds.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+      # That may have waited for more than an hour.
+      - name: Copy again
+        if: steps.scripts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash mirror.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
