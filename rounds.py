@@ -10,8 +10,12 @@ A round belongs to a slot of three hours (00, 03, … UTC) and is written once. 
 not, so two schedules ask several times an hour: the first run that finds the slot empty fills it, and one that finds it
 full, or has just filled it, stays for the next slot when that is near (rounds.sh).
 
+Somebody outside GitHub starts a run a little before each slot (the owner's assistant). Only when nobody has done so for
+AWAY do the runs look after themselves: one stays until the next slot, however far, and starts the one after it.
+
     python rounds.py <folder>           writes the round, if it is not there
     python rounds.py --wait             prints for how many seconds it is worth waiting for the next one
+    python rounds.py --next             starts the next run, when nobody outside does
 """
 
 from __future__ import annotations
@@ -38,6 +42,9 @@ KEEP = timedelta(days=8)
 NEAR = timedelta(minutes=85)  # the next slot: a run that waits longer would hold a machine for nothing
 SETTLED = timedelta(minutes=2)  # into the slot, when the candles that ended with the last one are whole
 AFTER_ANOTHER = timedelta(minutes=4)  # what a run needs to write a round
+AWAY = timedelta(hours=6, minutes=30)  # nobody outside started a run: two of their times passed
+AGAIN = timedelta(hours=1)  # two runs that started each other are never nearer than this, whatever goes wrong
+OURS = ("rounds.yml", "mirror.yml")
 COINS = 250  # as many as a scan looks at
 BINANCE = "https://data-api.binance.vision"
 MARKETS = "https://api.coingecko.com/api/v3"
@@ -62,8 +69,8 @@ OF_A_COIN = (
 )  # fmt: skip
 
 
-def ask(url: str, patience: int = 4) -> Any:
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; public-mirror)", "Accept": "application/json"})
+def ask(url: str, patience: int = 4, head: dict[str, str] | None = None) -> Any:
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; public-mirror)", "Accept": "application/json", **(head or {})})
     for n in range(patience):
         try:
             with urllib.request.urlopen(request, timeout=40) as r:
@@ -271,25 +278,99 @@ def written(folder: Path) -> dict[str, dict[str, str]]:
     return {k: r for k, r in listed.get("rounds", {}).items() if (folder / r["file"]).is_file()} if listed.get("format") == FORMAT else {}
 
 
-def others() -> int:
-    """How many earlier runs of these schedules are still there. Not known: none."""
+def signed() -> dict[str, str]:
+    """For GitHub only: without the run's own pass, it answers few questions an hour to all the machines together."""
+    return {"Authorization": f"Bearer {token}"} if (token := os.environ.get("GITHUB_TOKEN")) else {}
+
+
+def runs() -> list[dict[str, Any]]:
+    """The newest runs of the repository, the newest first. Not known: none."""
     repo, me = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
     if not repo or not me:
-        return 0
+        return []
     try:
-        runs = ask(f"https://api.github.com/repos/{repo}/actions/runs?status=in_progress&per_page=50", 1)["workflow_runs"]
-        return sum(r["id"] < int(me) and r["path"].split("@")[0].endswith(("/rounds.yml", "/mirror.yml")) for r in runs)
+        return list(ask(f"https://api.github.com/repos/{repo}/actions/runs?per_page=100", 3, signed())["workflow_runs"])
     except Exception as e:  # noqa: BLE001
         print(f"The other runs: {type(e).__name__} {e}", file=sys.stderr)
-        return 0
+        return []
+
+
+def there(found: list[dict[str, Any]]) -> list[int]:
+    """The other runs of these schedules that have not ended."""
+    me = int(os.environ.get("GITHUB_RUN_ID") or 0)
+    return [r["id"] for r in found if r["id"] != me and r.get("status") != "completed" and r["path"].split("@")[0].endswith(tuple(f"/{f}" for f in OURS))]
+
+
+def started(found: list[dict[str, Any]], by_itself: bool) -> datetime | None:
+    """When the newest run began that somebody outside asked for, or that a run of here did."""
+    at = [
+        datetime.fromisoformat(r["created_at"]) for r in found
+        if r.get("event") == "workflow_dispatch" and ((r.get("triggering_actor") or r.get("actor") or {}).get("type") == "Bot") == by_itself
+    ]  # fmt: skip
+    return max(at, default=None)
+
+
+def alone(found: list[dict[str, Any]], now: datetime) -> bool:
+    """Nobody outside starts the runs any more. When GitHub does not say, everything stays as it always was."""
+    last = started(found, by_itself=False)
+    return bool(found) and (last is None or now - last > AWAY)
 
 
 def wait(now: datetime | None = None) -> int:
     """Seconds until the next slot when it is near, else 0. An earlier run may wait as well, or be about to end: nobody
-    leaves it to another, but each next one wakes up a little later and finds the round written."""
+    leaves it to another, but each next one wakes up a little later and finds the round written. When nobody outside
+    starts the runs, one of them stays also when it is far."""
     now = now or datetime.now(UTC)
     left = EVERY - (now - datetime(2026, 1, 1, tzinfo=UTC)) % EVERY
-    return 0 if left > NEAR else int((left + SETTLED + min(others(), 3) * AFTER_ANOTHER).total_seconds())
+    found = runs()
+    earlier = sum(n < int(os.environ.get("GITHUB_RUN_ID") or 0) for n in there(found))
+    if left > NEAR and (earlier or not alone(found, now)):
+        return 0
+    return int((left + SETTLED + min(earlier, 3) * AFTER_ANOTHER).total_seconds())
+
+
+def tell(path: str, how: str, body: dict[str, Any] | None = None) -> None:
+    url = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{path}"
+    head = {**signed(), "Accept": "application/vnd.github+json", "User-Agent": "GoldSeeker"}
+    with urllib.request.urlopen(urllib.request.Request(url, json.dumps(body or {}).encode(), head, method=how), timeout=40):
+        pass
+
+
+def start() -> None:
+    """The next run. GitHub also switches a schedule off after two quiet months: it is switched on, in case."""
+    for f in OURS:
+        try:
+            tell(f"{f}/enable", "PUT")
+        except OSError as e:
+            print(f"{f} was not switched on: {e}")
+    for n in range(4):
+        try:
+            return tell("rounds.yml/dispatches", "POST", {"ref": "main"})
+        except OSError as e:
+            print(f"The next run was not started: {e}")
+            time.sleep(20 * (n + 1))
+
+
+def follow(now: datetime | None = None, pause: int = 30) -> str:
+    """At the end of a run: exactly one starts the next, the last that is there, and only when nobody outside does."""
+    if os.environ.get("PRACTICE") == "true":  # started by hand, to see that it can; the one that it starts does not
+        start()
+        return "practice: started one"
+    for _ in range(5):
+        at, found = now or datetime.now(UTC), runs()
+        if not alone(found, at):
+            return "somebody starts them: nothing to do"
+        mine = started(found, by_itself=True)
+        if mine and at - mine < AGAIN:
+            return "one was started a moment ago"
+        still = there(found)
+        if not still:
+            start()
+            return "started the next one"
+        if max(still) > int(os.environ["GITHUB_RUN_ID"]):
+            return "a later run is there, and will do it"
+        time.sleep(pause)
+    return "an earlier run is there, and will do it"
 
 
 def merge(mine: Path, folder: Path) -> None:
@@ -332,6 +413,8 @@ def main(folder: Path, now: datetime | None = None) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "--wait":
         print(wait())
+    elif sys.argv[1] == "--next":
+        print(follow())
     elif sys.argv[1] == "--merge":
         merge(Path(sys.argv[2]), Path(sys.argv[3]))
     else:

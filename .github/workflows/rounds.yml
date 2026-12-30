@@ -3,6 +3,7 @@
 # phone's browser cannot ask directly (mirror.sh). Public data only, the same for everybody.
 # Then the engine of the published page looks at that market (look.py). When a coin passes every check, the owner's phone
 # is told: with the code that it gave (the secret GOLDSEEKER_PUSH, which can do nothing else), or else by GitHub itself.
+# The owner's assistant starts it before each three hours. Only if nobody does any more, each run starts the next by itself.
 # Free: Actions of a public repository cost nothing.
 name: Market every three hours
 
@@ -10,6 +11,11 @@ on:
   schedule:
     - cron: "4,24,44 * * * *" # GitHub starts late or skips: see rounds.sh
   workflow_dispatch:
+    inputs:
+      practice:
+        description: "Start one more run at the end, to see that it can"
+        type: boolean
+        default: false
   workflow_call: # from mirror.yml, whose schedule is one more chance
     secrets:
       GOLDSEEKER_PUSH:
@@ -18,12 +24,13 @@ on:
 permissions:
   contents: write
   issues: write # the message of GitHub, when there is no phone
+  actions: write # to start the next run of itself, when nobody else does
 
 # No `concurrency`: GitHub would cancel the runs that queue behind one that waits. rounds.sh writes safely next to another.
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 230 # three hours until the next round, when nobody else starts a run
     steps:
       # The next run tries again, so nothing here ends in red and in a mail.
       - name: Take the scripts
@@ -80,3 +87,11 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: bash mirror.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+      - name: The next one, if nobody else starts it
+        if: always() && steps.scripts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRACTICE: ${{ inputs.practice }}
+        run: python3 rounds.py --next
