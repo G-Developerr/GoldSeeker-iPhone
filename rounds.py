@@ -205,6 +205,8 @@ def on_crypto_com(coin: str) -> tuple[str, dict[str, str] | None]:
     q = {"instrument_name": f"{coin}_USD", "timeframe": "1D", "count": CLOSES}
     try:
         rows = ask(f"{CRYPTO_COM}/get-candlestick?{urllib.parse.urlencode(q)}", 2)["result"]["data"]
+        if rows and all(r.get("v") is not None and float(r["v"]) <= 0 for r in rows[-2:]):
+            return coin, None  # a closed pair goes on answering, with the price of its last day
         closes = {int(r["t"]): r["c"] for r in rows if float(r["c"]) > 0}
         return coin, {"1d": "\n".join(f"{t // 60_000},{c}" for t, c in sorted(closes.items()))} if closes else None
     except Exception as e:  # noqa: BLE001 - this coin has one confirmation less
