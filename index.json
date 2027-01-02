@@ -1,0 +1,46 @@
+{
+ "files": {
+  "https://cointelegraph.com/rss": {
+   "file": "81cc8d838ca275e2",
+   "at": "2027-01-02T16:11:56+00:00",
+   "hours": 24,
+   "type": "application/xml; charset=utf-8"
+  },
+  "https://decrypt.co/feed": {
+   "file": "f4af1855265e0b89",
+   "at": "2027-01-02T16:11:56+00:00",
+   "hours": 24,
+   "type": "application/xml"
+  },
+  "https://blog.ethereum.org/en/feed.xml": {
+   "file": "2e62fe39a2daf054",
+   "at": "2027-01-02T16:11:56+00:00",
+   "hours": 24,
+   "type": "application/xml"
+  },
+  "https://futures.kraken.com/derivatives/api/v3/tickers": {
+   "file": "30a3ec879f7ef4ba",
+   "at": "2027-01-02T16:11:56+00:00",
+   "hours": 6,
+   "type": "application/json"
+  },
+  "https://revx.revolut.com/api/1.0/public/tickers?region=EEA": {
+   "file": "401e27e82ce17098",
+   "at": "2027-01-02T16:11:57+00:00",
+   "hours": 72,
+   "type": "application/json"
+  },
+  "https://fapi.binance.com/fapi/v1/premiumIndex": {
+   "file": "aa69e3ef9874e9ce",
+   "at": "2027-01-02T00:06:07+00:00",
+   "hours": 6,
+   "type": "application/json"
+  },
+  "https://fapi.binance.com/fapi/v1/fundingInfo": {
+   "file": "9724e7a7e68351c3",
+   "at": "2027-01-02T00:06:07+00:00",
+   "hours": 6,
+   "type": "application/json;charset=UTF-8"
+  }
+ }
+}
