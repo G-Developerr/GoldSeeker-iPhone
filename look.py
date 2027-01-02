@@ -23,6 +23,7 @@ import logging
 import os
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import zipfile
 from datetime import UTC, datetime, timedelta
@@ -32,6 +33,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 ENGINE = "engine/goldseeker.zip"
 SENT = Path("sent.json")
+BOT = "github-actions[bot]"  # whose pass the runs use
 
 
 def bring(folder: Path) -> None:
@@ -83,8 +85,10 @@ def issue(title: str, text: str, key: str) -> bool:
     body = json.dumps({"title": title, "body": f"{text}\n\n@{os.environ['GITHUB_REPOSITORY_OWNER']}\n\n{sign}"}).encode()
     try:
         # A run that was cut off after it had sent it could not write that down.
-        with urllib.request.urlopen(urllib.request.Request(f"{url}?state=all&per_page=20", headers=head), timeout=30) as r:  # noqa: S310
-            lately = json.load(r)
+        # Only what this wrote itself: anybody may open an issue in a public repository, also one with the same sign.
+        mine = f"{url}?state=all&per_page=20&creator={urllib.parse.quote(BOT)}"
+        with urllib.request.urlopen(urllib.request.Request(mine, headers=head), timeout=30) as r:  # noqa: S310
+            lately = [i for i in json.load(r) if (i.get("user") or {}).get("login") == BOT]
         cut = (datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         if any(sign in (i["body"] or "") and i["created_at"] > cut for i in lately):
             return True

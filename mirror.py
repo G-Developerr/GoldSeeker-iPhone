@@ -15,10 +15,12 @@ import html
 import json
 import re
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 NEWS, PRICES, LISTS = 24, 6, 72  # hours that a copy is worth something
 SOURCES = {
@@ -32,6 +34,7 @@ SOURCES = {
     "https://revx.revolut.com/api/1.0/public/tickers?region=EEA": LISTS,
 }
 MOST = 5_000_000
+LONGEST = 120.0  # seconds
 OF_AN_ITEM = ("title", "link", "pubDate", "published", "updated", "description", "summary")
 
 
@@ -50,7 +53,7 @@ def headlines(feed: bytes) -> bytes:
         new = ET.SubElement(out, "item")
         for name, text in kept.items():
             if name in ("title", "description", "summary"):
-                text = html.escape(re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()[:600])
+                text = html.escape(re.sub(r"\s+", " ", re.sub(r"</?[A-Za-z][^<>]*>", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))).strip()[:600])
             ET.SubElement(new, name).text = text
         n += 1
         if n == 60:
@@ -64,10 +67,20 @@ def shape(url: str, body: bytes) -> bytes:
     return headlines(body) if SOURCES[url] == NEWS else body
 
 
+def whole(r: Any, most: int) -> bytes:
+    """A source that is broken may send without end, or a byte at a time."""
+    end, body = time.monotonic() + LONGEST, bytearray()
+    while part := r.read1(1 << 16):
+        body += part
+        if len(body) > most or time.monotonic() > end:
+            raise OSError("The answer does not end")
+    return bytes(body)
+
+
 def read(url: str) -> tuple[bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; public-mirror)", "Accept": "*/*"})
     with urllib.request.urlopen(request, timeout=40) as r:
-        body = r.read(MOST + 1)
+        body = whole(r, MOST)
         if r.status != 200 or not body or len(body) > MOST:
             raise OSError(f"{r.status}, {len(body)} bytes")
         return body, r.headers.get("content-type", "application/octet-stream")

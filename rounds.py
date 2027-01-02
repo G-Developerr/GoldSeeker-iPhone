@@ -74,7 +74,7 @@ def ask(url: str, patience: int = 4, head: dict[str, str] | None = None) -> Any:
     for n in range(patience):
         try:
             with urllib.request.urlopen(request, timeout=40) as r:
-                return json.loads(r.read())
+                return json.loads(mirror.whole(r, 40_000_000))
         except urllib.error.HTTPError as e:
             if e.code < 500 and e.code not in (418, 429) or n == patience - 1:
                 raise
@@ -291,7 +291,12 @@ def runs() -> list[dict[str, Any]]:
     if not repo or not me:
         return []
     try:
-        return list(ask(f"https://api.github.com/repos/{repo}/actions/runs?per_page=100", 3, signed())["workflow_runs"])
+        # A pull request from a copy of the repository has runs here too: a stranger must not be able to fill the list.
+        found: dict[int, dict[str, Any]] = {}
+        for event in ("workflow_dispatch", "schedule"):
+            got = ask(f"https://api.github.com/repos/{repo}/actions/runs?event={event}&per_page=100", 3, signed())["workflow_runs"]
+            found |= {r["id"]: r for r in got if ((r.get("head_repository") or {}).get("full_name") or repo) == repo}
+        return sorted(found.values(), key=lambda r: r["id"], reverse=True)
     except Exception as e:  # noqa: BLE001
         print(f"The other runs: {type(e).__name__} {e}", file=sys.stderr)
         return []
