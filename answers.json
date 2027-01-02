@@ -1,0 +1,322 @@
+{
+ "answers": {
+  "20261230T21": {
+   "analysed": 113,
+   "at": "2026-12-30T21:02:02+00:00",
+   "behind": [
+    "ALGO"
+   ],
+   "gap_pct": -28.51,
+   "looked_at": "2026-12-30T21:33:44+00:00",
+   "lost": 0,
+   "need_pct": 39.9,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T00": {
+   "analysed": 113,
+   "at": "2026-12-31T00:02:01+00:00",
+   "behind": [
+    "ALGO",
+    "NIGHT"
+   ],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T00:07:03+00:00",
+   "lost": 0,
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T03": {
+   "analysed": 115,
+   "at": "2026-12-31T03:02:02+00:00",
+   "behind": [],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T03:07:24+00:00",
+   "lost": 0,
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T06": {
+   "analysed": 116,
+   "at": "2026-12-31T06:02:01+00:00",
+   "behind": [],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T06:08:25+00:00",
+   "lost": 0,
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T09": {
+   "analysed": 119,
+   "at": "2026-12-31T09:02:03+00:00",
+   "behind": [
+    "ALGO"
+   ],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T09:08:27+00:00",
+   "lost": 0,
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T12": {
+   "analysed": 118,
+   "at": "2026-12-31T12:02:02+00:00",
+   "behind": [
+    "ALGO",
+    "NIGHT"
+   ],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T12:08:31+00:00",
+   "lost": 0,
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T15": {
+   "analysed": 117,
+   "at": "2026-12-31T15:02:02+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T15:08:05+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 34.1,
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T18": {
+   "analysed": 118,
+   "at": "2026-12-31T18:02:02+00:00",
+   "behind": [],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T18:06:02+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 34.1,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20261231T21": {
+   "analysed": 119,
+   "at": "2026-12-31T21:02:01+00:00",
+   "behind": [],
+   "gap_pct": -25.45,
+   "looked_at": "2026-12-31T21:06:07+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 34.1,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T00": {
+   "analysed": 118,
+   "at": "2027-01-01T00:02:03+00:00",
+   "behind": [],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T00:08:41+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T03": {
+   "analysed": 115,
+   "at": "2027-01-01T03:02:03+00:00",
+   "behind": [],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T03:07:10+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T06": {
+   "analysed": 113,
+   "at": "2027-01-01T06:02:02+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T06:07:18+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T09": {
+   "analysed": 112,
+   "at": "2027-01-01T09:02:01+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T09:07:12+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T12": {
+   "analysed": 114,
+   "at": "2027-01-01T12:02:02+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T12:09:52+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T15": {
+   "analysed": 107,
+   "at": "2027-01-01T15:02:03+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T15:07:01+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T18": {
+   "analysed": 107,
+   "at": "2027-01-01T18:02:02+00:00",
+   "behind": [
+    "NIGHT"
+   ],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T18:09:42+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270101T21": {
+   "analysed": 105,
+   "at": "2027-01-01T21:02:01+00:00",
+   "behind": [],
+   "gap_pct": -26.17,
+   "looked_at": "2027-01-01T21:06:00+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 35.4,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T00": {
+   "analysed": 106,
+   "at": "2027-01-02T00:02:02+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T00:05:58+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T03": {
+   "analysed": 106,
+   "at": "2027-01-02T03:02:02+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T03:07:48+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T06": {
+   "analysed": 106,
+   "at": "2027-01-02T06:02:01+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T06:06:01+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T09": {
+   "analysed": 106,
+   "at": "2027-01-02T09:01:49+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T09:06:51+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T12": {
+   "analysed": 111,
+   "at": "2027-01-02T12:02:03+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T12:08:46+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  },
+  "20270102T15": {
+   "analysed": 111,
+   "at": "2027-01-02T15:02:03+00:00",
+   "behind": [],
+   "gap_pct": -28.94,
+   "looked_at": "2027-01-02T15:07:19+00:00",
+   "lost": 0,
+   "low": [],
+   "need_pct": 40.7,
+   "open": [],
+   "ready": [],
+   "state": "below"
+  }
+ },
+ "begun": true,
+ "device": {
+  "mark": "f34498f6a86b6038",
+  "ok": true
+ },
+ "format": 1,
+ "run": 53322696433,
+ "side": "below",
+ "told": {},
+ "waiting": []
+}
