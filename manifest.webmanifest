@@ -1,0 +1,50 @@
+{
+  "id": "/GoldSeeker-iPhone/",
+  "name": "GoldSeeker",
+  "short_name": "GoldSeeker",
+  "description": "Έρευνα κρυπτονομισμάτων και τα οικονομικά σου, στο κινητό σου",
+  "lang": "el",
+  "start_url": "/GoldSeeker-iPhone/",
+  "scope": "/GoldSeeker-iPhone/",
+  "display": "standalone",
+  "background_color": "#07080b",
+  "theme_color": "#07080b",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/GoldSeeker-iPhone/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/GoldSeeker-iPhone/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/GoldSeeker-iPhone/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ρώτα τον βοηθό",
+      "url": "/GoldSeeker-iPhone/agent"
+    },
+    {
+      "name": "Χαρτοφυλάκιο",
+      "url": "/GoldSeeker-iPhone/portfolio"
+    },
+    {
+      "name": "Πριν αγοράσεις",
+      "url": "/GoldSeeker-iPhone/check"
+    }
+  ]
+}

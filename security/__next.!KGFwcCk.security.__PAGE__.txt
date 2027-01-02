@@ -1,0 +1,62 @@
+1:"$Sreact.fragment"
+2:"/GoldSeeker-iPhone/_next/static/chunks/0xi4nt9k-1nsk.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+5:"/GoldSeeker-iPhone/_next/static/chunks/317bia9htd44-.js"
+6:I[98938,["$2","$5"],"AgentAvatar"]
+7:I[22016,["$2","$5"],""]
+8:I[34274,["$2"],"DeviceApp"]
+c:"/GoldSeeker-iPhone/_next/static/chunks/0no3h-sad86rs.js"
+d:"/GoldSeeker-iPhone/_next/static/chunks/2hbsvlpmdny6c.js"
+e:"/GoldSeeker-iPhone/_next/static/chunks/2rkcs9ln0pwug.js"
+f:"/GoldSeeker-iPhone/_next/static/chunks/0soarsgwbdy9a.js"
+10:I[30508,["$2","$c","$d","$e","$f"],"PhoneGate"]
+11:I[33204,["$2","$c","$d","$e","$f"],"AppShell"]
+12:"/GoldSeeker-iPhone/_next/static/chunks/36_h8hqhf3uay.js"
+13:I[98247,["$2","$c","$d","$e","$f","$12"],"default"]
+19:I[47257,["$2"],"ClientPageRoot"]
+1a:"/GoldSeeker-iPhone/_next/static/chunks/0uj512bvqig8d.js"
+1b:"/GoldSeeker-iPhone/_next/static/chunks/05nc_j7z18p99.js"
+1c:"/GoldSeeker-iPhone/_next/static/chunks/03046qeh5g47h.js"
+1d:"/GoldSeeker-iPhone/_next/static/chunks/16qkqsmxvb1kt.js"
+1e:I[35703,["$2","$c","$d","$e","$f","$1a","$1b","$1c","$1d"],"default"]
+25:"ViewportBoundary"
+26:I[97367,["$2"],"$25"]
+27:"MetadataBoundary"
+28:I[97367,["$2"],"$27"]
+29:"$Sreact.suspense"
+:HL["/GoldSeeker-iPhone/_next/static/chunks/2ko5jjavyiqsk.css","style"]
+a:X
+17:X
+17:C
+18:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L19",null,{"Component":"$1e","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@1f","$@20"]}}],[["$","script","script-0",{"src":"/GoldSeeker-iPhone/_next/static/chunks/0uj512bvqig8d.js","async":true}],["$","script","script-1",{"src":"/GoldSeeker-iPhone/_next/static/chunks/05nc_j7z18p99.js","async":true}],"$L21","$L22"],"$L23"]}],"p":"$@24","v":null,"s":"$a"}}]]
+15:[["children",{"s":"security","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@16","v":"$17","s":"$a"},"c":"$Q18"}]]
+b:[["children",{"s":"(app)","h":96,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/GoldSeeker-iPhone/_next/static/chunks/0no3h-sad86rs.js","async":true}],["$","script","script-1",{"src":"/GoldSeeker-iPhone/_next/static/chunks/2hbsvlpmdny6c.js","async":true}],["$","script","script-2",{"src":"/GoldSeeker-iPhone/_next/static/chunks/2rkcs9ln0pwug.js","async":true}],["$","script","script-3",{"src":"/GoldSeeker-iPhone/_next/static/chunks/0soarsgwbdy9a.js","async":true}]],["$","$L10",null,{"children":["$","$L11",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$13","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/GoldSeeker-iPhone/_next/static/chunks/36_h8hqhf3uay.js","async":true}]],"template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"grid min-h-dvh place-items-center px-5 py-10","children":["$","div",null,{"className":"w-full max-w-md text-center","children":[["$","div",null,{"className":"enter flex justify-center","children":["$","$L6",null,{"size":88}]}],["$","h1",null,{"className":"enter mt-7 text-2xl font-semibold text-ink-100","children":"Κοίταξα παντού, δεν υπάρχει αυτή η σελίδα"}],["$","p",null,{"className":"enter mt-2 text-sm text-ink-300","children":"Η διεύθυνση άλλαξε ή γράφτηκε λάθος. Τα δεδομένα σου δεν έπαθαν τίποτα."}],["$","nav",null,{"aria-label":"Πού να πας","className":"enter mt-7 grid grid-cols-2 gap-2 text-sm","children":[["$","$L7","/",{"href":"/","className":"rounded-lg bg-gold-500 px-3 py-2.5 font-medium text-ink-950 hover:bg-gold-400","children":"Ημερήσια Σύνοψη"}],["$","$L7","/portfolio",{"href":"/portfolio","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Χαρτοφυλάκιο"}],["$","$L7","/market",{"href":"/market","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Αγορά"}],["$","$L7","/agent",{"href":"/agent","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Ρώτησε τον βοηθό"}]]}]]}]}],[]]}]}]}]]}],"p":"$@14","v":null,"s":"$a"},"c":"$Q15"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/GoldSeeker-iPhone/_next/static/chunks/2ko5jjavyiqsk.css","precedence":"next"}],["$","script","script-0",{"src":"/GoldSeeker-iPhone/_next/static/chunks/0xi4nt9k-1nsk.js","async":true}]],["$","html",null,{"lang":"el","className":"h-full antialiased","children":["$","body",null,{"className":"min-h-full","children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[["$","main",null,{"className":"grid min-h-dvh place-items-center px-5 py-10","children":["$","div",null,{"className":"w-full max-w-md text-center","children":[["$","div",null,{"className":"enter flex justify-center","children":["$","$L6",null,{"size":88}]}],["$","h1",null,{"className":"enter mt-7 text-2xl font-semibold text-ink-100","children":"Κοίταξα παντού, δεν υπάρχει αυτή η σελίδα"}],["$","p",null,{"className":"enter mt-2 text-sm text-ink-300","children":"Η διεύθυνση άλλαξε ή γράφτηκε λάθος. Τα δεδομένα σου δεν έπαθαν τίποτα."}],["$","nav",null,{"aria-label":"Πού να πας","className":"enter mt-7 grid grid-cols-2 gap-2 text-sm","children":[["$","$L7","/",{"href":"/","className":"rounded-lg bg-gold-500 px-3 py-2.5 font-medium text-ink-950 hover:bg-gold-400","children":"Ημερήσια Σύνοψη"}],["$","$L7","/portfolio",{"href":"/portfolio","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Χαρτοφυλάκιο"}],["$","$L7","/market",{"href":"/market","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Αγορά"}],["$","$L7","/agent",{"href":"/agent","className":"rounded-lg border border-ink-600 px-3 py-2.5 text-ink-100 hover:border-gold-500","children":"Ρώτησε τον βοηθό"}]]}]]}]}],[]]}],["$","$L8",null,{}]]}]}]]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[null,["$","$L26",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#07080b"}]]}],["$","$L28",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$29",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"GoldSeeker"}],["$","meta","1",{"name":"description","content":"Προσωπική πλατφόρμα έρευνας κρυπτονομισμάτων και οικονομικής διαχείρισης"}],["$","link","2",{"rel":"manifest","href":"/GoldSeeker-iPhone/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","meta","4",{"name":"format-detection","content":"telephone=no, date=no, address=no, email=no"}],["$","meta","5",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"GoldSeeker"}],["$","link","7",{"href":"/GoldSeeker-iPhone/icons/splash-750x1334.png","media":"(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)","rel":"apple-touch-startup-image"}],["$","link","8",{"href":"/GoldSeeker-iPhone/icons/splash-1242x2208.png","media":"(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}],["$","link","9",{"href":"/GoldSeeker-iPhone/icons/splash-1125x2436.png","media":"(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}],["$","link","10",{"href":"/GoldSeeker-iPhone/icons/splash-828x1792.png","media":"(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)","rel":"apple-touch-startup-image"}],["$","link","11",{"href":"/GoldSeeker-iPhone/icons/splash-1242x2688.png","media":"(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}],["$","link","12",{"href":"/GoldSeeker-iPhone/icons/splash-1170x2532.png","media":"(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}],"$L2a","$L2b","$L2c","$L2d","$L2e","$L2f","$L30","$L31","$L32","$L33","$L34"]}]}],null]}],null]}],"p":"$@35","v":null,"s":"$a"}},"u":"$@36","b":"dPx-i-jHA6BWeM6-e5pwC"}
+37:I[97367,["$2"],"OutletBoundary"]
+39:I[27201,["$2"],"IconMark"]
+1f:{}
+20:"$18:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+21:["$","script","script-2",{"src":"/GoldSeeker-iPhone/_next/static/chunks/03046qeh5g47h.js","async":true}]
+22:["$","script","script-3",{"src":"/GoldSeeker-iPhone/_next/static/chunks/16qkqsmxvb1kt.js","async":true}]
+23:["$","$L37",null,{"children":["$","$29",null,{"name":"Next.MetadataOutlet","children":"$@38"}]}]
+2a:["$","link","13",{"href":"/GoldSeeker-iPhone/icons/splash-1284x2778.png","media":"(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+2b:["$","link","14",{"href":"/GoldSeeker-iPhone/icons/splash-1179x2556.png","media":"(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+2c:["$","link","15",{"href":"/GoldSeeker-iPhone/icons/splash-1290x2796.png","media":"(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+2d:["$","link","16",{"href":"/GoldSeeker-iPhone/icons/splash-1206x2622.png","media":"(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+2e:["$","link","17",{"href":"/GoldSeeker-iPhone/icons/splash-1320x2868.png","media":"(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+2f:["$","link","18",{"href":"/GoldSeeker-iPhone/icons/splash-1260x2736.png","media":"(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)","rel":"apple-touch-startup-image"}]
+30:["$","meta","19",{"name":"apple-mobile-web-app-status-bar-style","content":"black"}]
+31:["$","link","20",{"rel":"icon","href":"/GoldSeeker-iPhone/favicon.ico?favicon.457lvuaqno0w4.ico","sizes":"48x48","type":"image/x-icon"}]
+32:["$","link","21",{"rel":"icon","href":"/GoldSeeker-iPhone/icon.png?icon.3ld63-jw4c6p2.png","sizes":"512x512","type":"image/png"}]
+33:["$","link","22",{"rel":"apple-touch-icon","href":"/GoldSeeker-iPhone/apple-icon.png?apple-icon.14qld_ant0ipc.png","sizes":"180x180","type":"image/png"}]
+34:["$","$L39","23",{}]
+a:300
+38:null
+36:true
+a:C
+16:"$undefined"
+14:"$undefined"
+9:"$undefined"
+24:"$undefined"
+35:"$undefined"
